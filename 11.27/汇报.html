@@ -1,1 +1,387 @@
+<!DOCTYPE html>
 
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>复杂系统工程 · 前四次作业整合汇报</title>
+<style>
+    :root{
+      --navy:#10263b;--navy-2:#16344f;--blue:#2f6f9f;--blue-soft:#e9f2f8;--cyan:#1f7a7a;--amber:#b5791b;--red:#b2443d;--green:#39764d;
+      --bg:#f5f7f9;--surface:#fff;--ink:#17222c;--muted:#5f6d79;--line:#dce4ea;--line-strong:#c4d1da;--shadow:0 14px 34px rgba(20,38,54,.09);--shadow-soft:0 4px 14px rgba(20,38,54,.05);
+      --radius:9px;--max:1480px;--gutter:clamp(20px,4vw,68px);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:78px}
+    body{color:var(--ink);background:var(--bg);font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;line-height:1.7;letter-spacing:0;font-size:18px}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(var(--max),calc(100% - 2*var(--gutter)));margin:0 auto}
+    .topbar{position:fixed;top:0;left:0;right:0;z-index:50;height:66px;display:flex;align-items:center;gap:20px;padding:0 var(--gutter);color:#fff;background:rgba(16,38,59,.97);border-bottom:1px solid rgba(255,255,255,.13);backdrop-filter:blur(14px)}
+    .brand{display:inline-flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+    .brand-mark{display:grid;place-items:center;width:32px;height:32px;color:#fff;background:var(--cyan);border-radius:7px;font-size:13px;font-weight:800}
+    .topbar nav{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
+    .topbar nav::-webkit-scrollbar{display:none}
+    .topbar nav a{color:rgba(255,255,255,.75);font-size:14px;font-weight:600;white-space:nowrap}
+    .topbar nav a:hover{color:#fff}
+    .hero{padding:150px 0 84px;color:#fff;background:radial-gradient(circle at 82% 14%,rgba(31,122,122,.30),transparent 32%),radial-gradient(circle at 28% 78%,rgba(47,111,159,.24),transparent 30%),linear-gradient(135deg,#0b2032 0%,#15354f 62%,#1b4b63 100%);border-bottom:1px solid rgba(255,255,255,.12)}
+    .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:52px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#9bd2d2;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:26px;height:1px;background:currentColor}
+    .hero h1{margin-top:18px;font-size:clamp(44px,5vw,78px);line-height:.98;letter-spacing:-.02em;font-weight:800}
+    .hero h1 span{color:#7ed1c9}
+    .hero .subtitle{margin-top:22px;color:rgba(255,255,255,.73);font-size:clamp(20px,1.35vw,26px);max-width:780px;line-height:1.75}
+    .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}
+    .hero-stat{padding:16px 17px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius)}
+    .hero-stat strong{display:block;font-size:28px;line-height:1}
+    .hero-stat span{display:block;margin-top:8px;color:rgba(255,255,255,.64);font-size:14px;font-weight:600}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;color:#fff;background:var(--navy);border:0;border-radius:5px;cursor:pointer;font-weight:700;font-size:14px}
+    .btn.primary{background:var(--cyan)}
+    .btn.secondary{color:var(--navy);background:#fff;border:1px solid var(--line)}
+    .hero-panel{padding:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;backdrop-filter:blur(8px)}
+    .hero-panel h2{margin-bottom:18px;font-size:22px}
+    .mini-bar{display:grid;gap:12px}
+    .mini-bar-item{display:grid;grid-template-columns:86px 1fr 42px;gap:12px;align-items:center;font-size:15px;color:rgba(255,255,255,.82)}
+    .mini-bar-track{height:8px;overflow:hidden;background:rgba(255,255,255,.12);border-radius:999px}
+    .mini-bar-fill{height:100%;width:0;background:#7ed1c9;border-radius:999px}
+    main{padding:76px 0 86px}
+    section{padding:52px 0}
+    section+section{border-top:1px solid var(--line)}
+    .section-head{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;margin-bottom:28px}
+    .section-index{padding-top:6px;color:var(--blue);font-size:14px;font-weight:800;letter-spacing:.08em;border-top:2px solid var(--cyan)}
+    .section-title{font-size:clamp(28px,2.6vw,42px);line-height:1.15;color:var(--navy)}
+    .section-sub{margin-top:10px;color:var(--muted);max-width:950px;font-size:18px;line-height:1.7}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .assignment-card{min-width:0;padding:23px;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
+    .assignment-card:nth-child(2){border-top-color:var(--cyan)}
+    .assignment-card:nth-child(3){border-top-color:var(--amber)}
+    .assignment-card:nth-child(4){border-top-color:var(--red)}
+    .assignment-card .tag{display:inline-block;padding:4px 8px;color:var(--blue);background:var(--blue-soft);border-radius:4px;font-size:12px;font-weight:800}
+    .assignment-card h3{margin-top:14px;color:var(--navy);font-size:22px;line-height:1.3}
+    .assignment-card p{margin-top:9px;color:var(--muted);font-size:16px;line-height:1.65}
+    .assignment-card ul{margin-top:12px;padding-left:1.15em;display:grid;gap:7px;color:var(--muted);font-size:15px;line-height:1.55}
+    .content-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .info-card{padding:21px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:var(--radius)}
+    .info-card.red{border-left-color:var(--red)}
+    .info-card.green{border-left-color:var(--green)}
+    .info-card.amber{border-left-color:var(--amber)}
+    .info-card h3{color:var(--navy);font-size:20px;margin-bottom:9px}
+    .info-card p,.info-card li{color:var(--muted);font-size:16px;line-height:1.65}
+    .info-card ul{margin-top:8px;padding-left:1.15em;display:grid;gap:6px}
+    .layers{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .layer{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+    .layer:last-child{border-bottom:0}
+    .layer-bar{width:7px;flex-shrink:0}
+    .layer-bar.g{background:var(--green)}.layer-bar.a{background:var(--amber)}.layer-bar.r{background:var(--red)}.layer-bar.c{background:var(--cyan)}
+    .layer-body{flex:1;padding:17px 20px}
+    .layer-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+    .layer-head strong{color:var(--navy);font-size:18px}
+    .layer-head span{color:var(--blue);font-size:16px;font-weight:700}
+    .layer-body p{color:var(--muted);font-size:15px;margin-top:4px}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .flow-step{position:relative;min-height:148px;padding:20px;border-right:1px solid var(--line)}
+    .flow-step:last-child{border-right:0}
+    .flow-step::after{content:"→";position:absolute;right:-11px;top:50%;color:var(--cyan);font-size:23px;font-weight:800;transform:translateY(-50%)}
+    .flow-step:last-child::after{content:""}
+    .flow-step .num{color:var(--cyan);font-size:14px;font-weight:800}
+    .flow-step h3{margin-top:8px;color:var(--navy);font-size:18px}
+    .flow-step p{margin-top:6px;color:var(--muted);font-size:15px;line-height:1.55}
+    .explorer-bar{display:grid;grid-template-columns:minmax(260px,1fr) 190px 170px auto;gap:10px;align-items:center}
+    .search-input,.select-input{width:100%;padding:12px 13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;font:16px "Segoe UI","Microsoft YaHei",sans-serif;outline:none}
+    .search-input:focus,.select-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,159,.10)}
+    .data-count{padding:9px 0 0;color:var(--muted);font-size:15px}
+    .table-wrap{margin-top:14px;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+    table{width:100%;min-width:900px;border-collapse:collapse}
+    th{padding:13px 15px;text-align:left;color:var(--navy);background:#f0f4f7;border-bottom:1px solid var(--line);font-size:14px;font-weight:800;white-space:nowrap}
+    td{padding:13px 15px;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px;vertical-align:top}
+    tr:last-child td{border-bottom:0}
+    .id{font-weight:800;color:var(--navy)}
+    .pill{display:inline-block;padding:2px 7px;color:var(--blue);background:var(--blue-soft);border-radius:4px;font-size:12px;font-weight:700}
+    .deck-shell{padding:22px;background:#eef2f6;border:1px solid var(--line);border-radius:var(--radius)}
+    .deck-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .deck-controls strong{color:var(--navy);font-size:20px}
+    .deck-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .deck-stage{position:relative;height:min(700px,70vh);min-height:560px;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+    .deck-slide{position:absolute;inset:0;display:none;padding:34px 46px 64px;background:#fff;color:#111}
+    .deck-slide.active{display:block}
+    .deck-kicker{color:#17375e;font-size:15px;font-weight:700;margin-bottom:7px}
+    .deck-slide h2{color:#17375e;font-size:clamp(31px,3.4vw,52px);line-height:1.12;font-weight:400;margin:0}
+    .deck-slide h2::after{content:"";display:block;width:110px;height:4px;margin-top:12px;border:1px solid #4f81bd;background:linear-gradient(90deg,#b5c6e0,#8eaadb 58%,#4f81bd)}
+    .deck-body{margin-top:24px;display:grid;gap:16px}
+    .deck-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .deck-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .deck-card{padding:17px 19px;background:#fff;border:1px solid #cbd5df;border-left:6px solid #17375e;border-radius:8px}
+    .deck-card.red{border-left-color:#b30000;background:#f7e8e8}
+    .deck-card h3{color:#17375e;font-size:22px;font-weight:500;margin:0 0 8px}
+    .deck-card p{color:#1f2937;font-size:17px;line-height:1.6;margin:0}
+    .deck-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+    .deck-list li{padding:13px 15px;border-left:5px solid #17375e;border-radius:6px;background:#edf4fb;font-size:19px;line-height:1.5}
+    .deck-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .deck-metric{padding:19px;text-align:center;border:1px solid #cbd5df;border-radius:8px;background:#fff}
+    .deck-metric strong{display:block;color:#17375e;font-size:36px;line-height:1;font-weight:500}
+    .deck-metric span{display:block;margin-top:8px;color:#111;font-size:17px}
+    .deck-cover,.deck-thanks{background:linear-gradient(135deg,#17375e,#2f6f9f);color:#fff;display:grid;place-items:center;text-align:center}
+    .deck-cover h1{font-size:clamp(46px,7vw,90px);line-height:.95;font-weight:300;margin:0}
+    .deck-cover p{margin-top:18px;color:rgba(255,255,255,.74);font-size:22px}
+    .deck-thanks h2{color:#fff;font-size:50px;font-weight:300}
+    .deck-thanks p{margin-top:16px;color:rgba(255,255,255,.70);font-size:20px}
+    .deck-counter{margin-top:10px;color:var(--muted);font-size:15px}
+    .resources-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .resource-card{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+    .resource-card strong{display:block;color:var(--navy);font-size:17px}
+    .resource-card span{display:block;margin-top:7px;color:var(--muted);font-size:15px}
+    .resource-card a{display:inline-block;margin-top:10px;color:var(--blue);font-size:14px;font-weight:700}
+    footer{padding:42px 0;color:rgba(255,255,255,.64);background:#0d2031;font-size:15px;text-align:center}
+    footer strong{color:#fff}
+    @media(max-width:1000px){
+      .hero .wrap{grid-template-columns:1fr}.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .content-grid,.deck-grid-2{grid-template-columns:1fr}.explorer-bar{grid-template-columns:1fr 1fr}
+      .deck-stage{height:auto;min-height:560px}
+    }
+    @media(max-width:640px){
+      .topbar nav{display:none}.hero{padding:112px 0 60px}.summary-grid,.resources-grid,.explorer-bar{grid-template-columns:1fr}
+      .hero-stats{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.flow-step{border-right:0;border-bottom:1px solid var(--line)}
+      .flow-step::after{content:""}.deck-grid-2,.deck-grid-3,.deck-metrics{grid-template-columns:1fr}
+      .section-head{grid-template-columns:1fr;gap:7px}.section-index{display:inline-block}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#top"><span class="brand-mark">X</span><span>X-CHASSIS</span></a>
+<nav>
+<a href="#summary">四次作业汇总</a>
+<a href="#a1">作业一</a>
+<a href="#a2">作业二</a>
+<a href="#a3">作业三</a>
+<a href="#a4">作业四</a>
+<a href="#data">数据入口</a>
+<a href="../前四次作业整合汇报.pptx">会议演示</a>
+<a href="#resources">参考资料</a>
+</nav>
+</header>
+<section class="hero" id="top">
+<div class="wrap">
+<div>
+<div class="eyebrow">Complex Systems Engineering · 2026.11.27</div>
+<h1>前四次作业<br/><span>整合汇报材料</span></h1>
+<p class="subtitle">面向 L3/L4/L5 高阶智能驾驶线控底盘，完整汇总系统分层、相关方需求、系统需求与安全架构、运行场景与安全风险。</p>
+<div class="hero-stats">
+<div class="hero-stat"><strong>4</strong><span>前四次作业</span></div>
+<div class="hero-stat"><strong>L3–L5</strong><span>自动驾驶等级</span></div>
+<div class="hero-stat"><strong>12</strong><span>风险场景</span></div>
+<div class="hero-stat"><strong>6</strong><span>安全架构措施</span></div>
+</div>
+<div class="hero-actions">
+<a class="btn primary" href="#summary">查看四次作业汇总</a>
+<a class="btn secondary" href="../前四次作业整合汇报.pptx">打开会议演示</a>
+<a class="btn secondary" href="#data">浏览数据入口</a>
+</div>
+</div>
+<div class="hero-panel">
+<h2>四次作业覆盖度</h2>
+<div class="mini-bar">
+<div class="mini-bar-item"><span>作业一</span><div class="mini-bar-track"><div class="mini-bar-fill" data-w="88"></div></div><b>88%</b></div>
+<div class="mini-bar-item"><span>作业二</span><div class="mini-bar-track"><div class="mini-bar-fill" data-w="82"></div></div><b>82%</b></div>
+<div class="mini-bar-item"><span>作业三</span><div class="mini-bar-track"><div class="mini-bar-fill" data-w="90"></div></div><b>90%</b></div>
+<div class="mini-bar-item"><span>作业四</span><div class="mini-bar-track"><div class="mini-bar-fill" data-w="86"></div></div><b>86%</b></div>
+</div>
+</div>
+</div>
+</section>
+<main>
+<div class="wrap">
+<section id="summary">
+<div class="section-head"><div class="section-index">00</div><div><h2 class="section-title">前四次作业汇总</h2><p class="section-sub">四次作业围绕同一个系统逐步收敛：先框定对象，再定义需求，然后建立安全架构，最后进入运行场景与风险。</p></div></div>
+<div class="summary-grid">
+<article class="assignment-card"><span class="tag">作业一 · 11.6</span><h3>系统分层</h3><p>把线控底盘放回智能网联汽车体系，明确研究对象和模块组成。</p><ul><li>SoS → Vehicle → System</li><li>Sub-system → Module</li></ul></article>
+<article class="assignment-card"><span class="tag">作业二 · 11.13</span><h3>相关方需求</h3><p>从业务任务和相关方视角形成 BRS、ConOps、OpsCon 和 StRS。</p><ul><li>主机厂、Tier1、ADS</li><li>Tier2、监管、用户</li></ul></article>
+<article class="assignment-card"><span class="tag">作业三 · 11.18</span><h3>需求与安全架构</h3><p>从 SyRS、初始架构到 STPA，形成安全需求与安全架构闭环。</p><ul><li>ADC + CDC + XBW</li><li>Loss → Hazard → UCA</li></ul></article>
+<article class="assignment-card"><span class="tag">作业四 · 11.25</span><h3>运行场景与风险</h3><p>建立场景分层、ODD 和典型场景，形成风险场景列表。</p><ul><li>宏观 / 中观 / 微观</li><li>L4 高速避障</li></ul></article>
+</div>
+</section>
+<section id="a1">
+<div class="section-head"><div class="section-index">01</div><div><h2 class="section-title">作业一 · 系统分层</h2><p class="section-sub">从智能网联汽车体系逐级定位到线控底盘，明确系统边界、子系统和模块。</p></div></div>
+<div class="layers">
+<div class="layer"><div class="layer-bar g"></div><div class="layer-body"><div class="layer-head"><strong>SoS · 智能网联汽车交通体系</strong><span>L1</span></div><p>智驾云平台、V2X、充电网、道路感知设施、诊断运维体系。</p></div></div>
+<div class="layer"><div class="layer-bar a"></div><div class="layer-body"><div class="layer-head"><strong>Vehicle · 整车</strong><span>L2</span></div><p>搭载全域线控底盘的智能纯电乘用车。</p></div></div>
+<div class="layer"><div class="layer-bar c"></div><div class="layer-body"><div class="layer-head"><strong>System · 线控底盘系统</strong><span>L3</span></div><p>接收 ADS 运动指令，完成转向、制动、驱动闭环控制。</p></div></div>
+<div class="layer"><div class="layer-bar r"></div><div class="layer-body"><div class="layer-head"><strong>Sub-system · 子系统</strong><span>L4</span></div><p>SBW、BBW、DBW、线控悬架、线控换挡。</p></div></div>
+<div class="layer"><div class="layer-bar c"></div><div class="layer-body"><div class="layer-head"><strong>Module · 模块</strong><span>L5</span></div><p>控制器、执行电机、转角 / 压力 / 轮速传感器、电源与冗余模块。</p></div></div>
+</div>
+</section>
+<section id="a2">
+<div class="section-head"><div class="section-index">02</div><div><h2 class="section-title">作业二 · 相关方需求</h2><p class="section-sub">从业务任务、相关方视角出发，形成 BRS、ConOps、OpsCon 和 StRS。</p></div></div>
+<div class="flow">
+<div class="flow-step"><div class="num">BRS</div><h3>业务 / 任务需求</h3><p>高阶智能驾驶需要可靠的底盘运动执行底座。</p></div>
+<div class="flow-step"><div class="num">ConOps</div><h3>运营概念</h3><p>面向 L3+ 的用户价值、功能边界与安全底线。</p></div>
+<div class="flow-step"><div class="num">OpsCon</div><h3>运行概念</h3><p>自动驾驶、人工接管、远程运营与维护模式。</p></div>
+<div class="flow-step"><div class="num">StRS</div><h3>相关方需求</h3><p>主机厂、Tier1、ADS、监管与用户的共同约束。</p></div>
+</div>
+<div class="content-grid" style="margin-top:18px">
+<div class="info-card"><h3>主机厂与 Tier1</h3><ul><li>主机厂承担整车安全总责任，定义接口和冗余策略。</li><li>Tier1 提供线控执行器、底盘 ECU 和底层安全机制。</li><li>核心矛盾是底盘控制权与接口开放度。</li></ul></div>
+<div class="info-card red"><h3>ADS、监管与用户</h3><ul><li>ADS 要求低时延、可靠接口和故障透明。</li><li>监管划定法规、准入、事故责任与安全底线。</li><li>用户与运营方关注安全、可接管和可靠性。</li></ul></div>
+</div>
+</section>
+<section id="a3">
+<div class="section-head"><div class="section-index">03</div><div><h2 class="section-title">作业三 · 需求与安全架构</h2><p class="section-sub">从 SyRS、初始架构到 STPA，形成控制器冗余、执行器冗余、通信电源冗余、独立安全监控和分级降级。</p></div></div>
+<div class="content-grid">
+<div class="info-card"><h3>初始系统架构</h3><ul><li>ADC：环境感知、行为决策、轨迹规划。</li><li>CDC：运动控制、指令协调、故障管理。</li><li>SBW / BBW / DBW：转向、制动、驱动执行。</li><li>State Feedback：车辆状态反馈与闭环修正。</li></ul></div>
+<div class="info-card red"><h3>STPA 安全分析</h3><ul><li>系统级危险：非预期转向、制动能力丧失等。</li><li>不安全控制行为：未及时执行制动、过期指令等。</li><li>安全架构：冗余、监控、仲裁、降级。</li></ul></div>
+</div>
+</section>
+<section id="a4">
+<div class="section-head"><div class="section-index">04</div><div><h2 class="section-title">作业四 · 运行场景与安全风险</h2><p class="section-sub">采用宏观环境层、中观交通环境层、微观驾驶控制层三级分层，并以 L4 高速公路静止障碍物避障作为典型场景。</p></div></div>
+<div class="content-grid">
+<div class="info-card"><h3>场景分层与 ODD</h3><ul><li>宏观：高速公路、城市道路、特殊道路。</li><li>中观：道路、天气、光照、交通参与者与密度。</li><li>微观：巡航、跟车、变道、避障、失稳与故障。</li><li>ODD 区分 ADS 与线控底盘的运行边界。</li></ul></div>
+<div class="info-card amber"><h3>L4 高速避障</h3><ul><li>正常巡航 → 障碍识别 → 轨迹规划。</li><li>协调减速 → 变道避障 → 恢复巡航。</li><li>同时体现 SBW、BBW、DBW 和 CDC 协同。</li></ul></div>
+</div>
+</section>
+<section id="data">
+<div class="section-head"><div class="section-index">05</div><div><h2 class="section-title">数据入口 · 风险场景列表</h2><p class="section-sub">从作业四的风险场景中提取演示数据，支持搜索和分类筛选。</p></div></div>
+<div class="explorer-bar">
+<input class="search-input" id="searchInput" placeholder="搜索风险场景、触发事件或后果" type="search"/>
+<select class="select-input" id="categoryFilter">
+<option value="">全部类别</option>
+<option value="转向">转向</option>
+<option value="制动">制动</option>
+<option value="驱动">驱动</option>
+<option value="通信与电源">通信与电源</option>
+<option value="系统协同">系统协同</option>
+<option value="环境与稳定性">环境与稳定性</option>
+</select>
+<select class="select-input" id="severityFilter">
+<option value="">全部风险等级</option>
+<option value="高">高</option>
+<option value="中">中</option>
+</select>
+<button class="btn secondary" id="resetFilter">重置</button>
+</div>
+<div class="data-count" id="dataCount">共 12 条演示数据</div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>类别</th><th>触发事件</th><th>主要后果</th><th>风险等级</th><th>来源</th></tr></thead><tbody id="dataTable"></tbody></table></div>
+</section>
+<section id="meeting">
+<div class="section-head"><div class="section-index">06</div><div><h2 class="section-title">会议演示 · 前四次作业汇报 PPT</h2><p class="section-sub">使用根目录中的前四次作业整合汇报 PPTX，可在 PowerPoint 或 WPS 中打开并全屏播放。</p></div></div>
+<div style="margin-bottom:18px"><a class="btn primary" href="../前四次作业整合汇报.pptx">打开 / 下载前四次作业整合汇报 PPTX</a></div>
+<div style="padding:18px;background:#eef2f6;border:1px solid var(--line);border-radius:9px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+<strong>前四次作业整合汇报 PPT</strong>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button class="btn secondary" id="pptPrev">上一页</button>
+<button class="btn primary" id="pptNext">下一页</button>
+<button class="btn secondary" id="pptFullscreen">全屏</button>
+</div>
+</div>
+<div id="pptFrame" style="background:#0d2031;border-radius:8px;overflow:hidden;aspect-ratio:16/9">
+            <img alt="前四次作业整合汇报 PPT" id="pptImage" src="slides/前四次作业整合汇报/幻灯片1.png" style="display:block;width:100%;height:100%;object-fit:contain"/>
+</div>
+<div id="pptCounter" style="margin-top:10px;color:var(--muted);font-size:15px">1 / 15</div>
+</div>
+</section>
+<section id="resources">
+<div class="section-head"><div class="section-index">07</div><div><h2 class="section-title">参考资料与标准</h2><p class="section-sub">四次作业涉及的驾驶自动化分级、功能安全、预期功能安全和 ODD 场景标准。</p></div></div>
+<div class="resources-grid">
+<div class="resource-card"><strong>SAE J3016</strong><span>驾驶自动化系统分类与定义</span><a href="https://www.sae.org/standards/content/j3016_202104/" rel="noopener" target="_blank">查看标准</a></div>
+<div class="resource-card"><strong>ISO 26262:2018</strong><span>道路车辆功能安全</span><a href="https://www.iso.org/standard/68383.html" rel="noopener" target="_blank">查看标准</a></div>
+<div class="resource-card"><strong>ISO 21448:2022</strong><span>预期功能安全 SOTIF</span><a href="https://www.iso.org/standard/77490.html" rel="noopener" target="_blank">查看标准</a></div>
+<div class="resource-card"><strong>ISO 34503:2023</strong><span>自动驾驶系统 ODD 规范</span><a href="https://www.iso.org/standard/78952.html" rel="noopener" target="_blank">查看标准</a></div>
+<div class="resource-card"><strong>ISO 34502:2022</strong><span>自动驾驶场景安全评价框架</span><a href="https://www.iso.org/standard/78951.html" rel="noopener" target="_blank">查看标准</a></div>
+<div class="resource-card"><strong>ISO 34505:2025</strong><span>场景评价与测试用例生成</span><a href="https://www.iso.org/standard/78953.html" rel="noopener" target="_blank">查看标准</a></div>
+</div>
+</section>
+</div>
+</main>
+<footer>
+<strong>X-CHASSIS</strong> · 复杂系统工程 · 前四次作业整合汇报 · 2026.11.27
+  </footer>
+<script>const riskData = [
+      {id:"RS01",category:"转向",trigger:"转向执行机构响应迟缓",consequence:"车辆偏离预定轨迹",severity:"高",source:"作业四典型场景"},
+      {id:"RS02",category:"制动",trigger:"制动执行机构制动力不足",consequence:"与前方障碍物碰撞",severity:"高",source:"作业四典型场景"},
+      {id:"RS03",category:"转向",trigger:"转向角指令异常",consequence:"车辆驶入危险区域",severity:"高",source:"作业四典型场景"},
+      {id:"RS04",category:"驱动",trigger:"驱动电机扭矩未及时降低",consequence:"车辆减速不及时",severity:"高",source:"作业四典型场景"},
+      {id:"RS05",category:"系统协同",trigger:"转向、制动控制指令冲突",consequence:"车辆横向失稳",severity:"高",source:"作业四典型场景"},
+      {id:"RS06",category:"通信与电源",trigger:"底盘通信链路中断",consequence:"执行机构失去有效指令",severity:"高",source:"作业四典型场景"},
+      {id:"RS07",category:"通信与电源",trigger:"主电源断电或电压异常",consequence:"关键底盘功能丧失",severity:"高",source:"作业四典型场景"},
+      {id:"RS08",category:"系统协同",trigger:"车轮转速反馈错误",consequence:"制动或稳定性控制错误",severity:"中",source:"作业四典型场景"},
+      {id:"RS09",category:"环境与稳定性",trigger:"转向和制动需求过大",consequence:"轮胎侧滑、车辆失控",severity:"高",source:"作业四典型场景"},
+      {id:"RS10",category:"系统协同",trigger:"冗余执行机构无法正常接管",consequence:"无法维持车辆安全控制",severity:"高",source:"作业四典型场景"},
+      {id:"RS11",category:"环境与稳定性",trigger:"相邻车辆突然加速或加塞",consequence:"变道过程中发生碰撞",severity:"中",source:"作业四典型场景"},
+      {id:"RS12",category:"制动",trigger:"最小风险机动未能正常执行",consequence:"车辆无法进入安全停车状态",severity:"高",source:"作业四典型场景"}
+    ];
+
+    function escapeHtml(value){
+      return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});
+    }
+
+    function renderBars(){
+      document.querySelectorAll(".mini-bar-fill").forEach(function(el){el.style.width=el.dataset.w+"%";});
+    }
+
+    function renderData(){
+      const keyword=document.getElementById("searchInput").value.trim().toLowerCase();
+      const category=document.getElementById("categoryFilter").value;
+      const severity=document.getElementById("severityFilter").value;
+      const rows=riskData.filter(function(item){
+        const haystack=[item.id,item.category,item.trigger,item.consequence,item.source].join(" ").toLowerCase();
+        return (!keyword||haystack.includes(keyword))&&(!category||item.category===category)&&(!severity||item.severity===severity);
+      });
+      document.getElementById("dataTable").innerHTML=rows.map(function(item){
+        return '<tr><td class="id">'+item.id+'</td><td><span class="pill">'+item.category+'</span></td><td>'+escapeHtml(item.trigger)+'</td><td>'+escapeHtml(item.consequence)+'</td><td>'+item.severity+'</td><td>'+item.source+'</td></tr>';
+      }).join("")||'<tr><td colspan="6">没有匹配数据</td></tr>';
+      document.getElementById("dataCount").textContent="显示 "+rows.length+" / "+riskData.length+" 条演示数据";
+    }
+
+    const pptImage = document.getElementById("pptImage");
+    const pptCounter = document.getElementById("pptCounter");
+    const pptPrev = document.getElementById("pptPrev");
+    const pptNext = document.getElementById("pptNext");
+    const pptFullscreen = document.getElementById("pptFullscreen");
+    const pptFrame = document.getElementById("pptFrame");
+    const pptTotal = 15;
+    let pptCurrent = 0;
+
+    function showPpt(index){
+      pptCurrent = Math.min(Math.max(index,0),pptTotal-1);
+      pptImage.src = "slides/前四次作业整合汇报/幻灯片" + (pptCurrent+1) + ".png";
+      pptCounter.textContent = (pptCurrent+1) + " / " + pptTotal;
+      pptPrev.disabled = pptCurrent === 0;
+      pptNext.disabled = pptCurrent === pptTotal-1;
+    }
+
+    async function togglePptFullscreen(){
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+      }else if(pptFrame.requestFullscreen){
+        await pptFrame.requestFullscreen();
+      }
+    }
+
+    function handlePptKey(event){
+      if(["ArrowRight","PageDown"," "].includes(event.key)){event.preventDefault();showPpt(pptCurrent+1);}
+      if(["ArrowLeft","PageUp"].includes(event.key)){event.preventDefault();showPpt(pptCurrent-1);}
+      if(event.key==="Home"){event.preventDefault();showPpt(0);}
+      if(event.key==="End"){event.preventDefault();showPpt(pptTotal-1);}
+    }
+
+    document.getElementById("searchInput").addEventListener("input",renderData);
+    document.getElementById("categoryFilter").addEventListener("change",renderData);
+    document.getElementById("severityFilter").addEventListener("change",renderData);
+    document.getElementById("resetFilter").addEventListener("click",function(){
+      document.getElementById("searchInput").value="";
+      document.getElementById("categoryFilter").value="";
+      document.getElementById("severityFilter").value="";
+      renderData();
+    });
+
+    pptPrev.addEventListener("click",function(){showPpt(pptCurrent-1);});
+    pptNext.addEventListener("click",function(){showPpt(pptCurrent+1);});
+    pptFullscreen.addEventListener("click",togglePptFullscreen);
+    document.addEventListener("keydown",handlePptKey);
+
+    renderBars();
+    renderData();
+    showPpt(0);
+</script>
+</body>
+</html>
