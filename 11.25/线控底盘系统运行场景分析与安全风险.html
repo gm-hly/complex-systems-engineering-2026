@@ -1,1 +1,950 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面向高阶智能驾驶的线控底盘系统运行场景分析与安全风险</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --surface: #ffffff;
+      --paper: #f8fafb;
+      --ink: #1e2936;
+      --muted: #5b6876;
+      --line: #dde3e7;
+      --line-strong: #c4ced5;
+      --navy: #1d4f70;
+      --navy-deep: #123650;
+      --steel: #2f6f9f;
+      --steel-soft: #e8f1f7;
+      --teal: #1f7a7a;
+      --teal-soft: #e4f2f1;
+      --coral: #a64a3b;
+      --coral-soft: #f6e9e6;
+      --amber: #96681f;
+      --amber-soft: #f7efdd;
+      --green: #39764d;
+      --green-soft: #e7f1e9;
+      --shadow: 0 14px 34px rgba(28, 43, 60, 0.10);
+      --shadow-soft: 0 5px 18px rgba(28, 43, 60, 0.06);
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topnav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      height: 68px;
+      padding: 0 max(28px, 3vw);
+      color: var(--navy);
+      background: rgba(245, 247, 248, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      color: var(--navy);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 28px;
+      height: 3px;
+      background: var(--coral);
+    }
+
+    .topnav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topnav-links a {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: color 160ms ease;
+    }
+
+    .topnav-links a:hover,
+    .topnav-links a:focus-visible {
+      color: var(--coral);
+      outline: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      gap: 30px;
+      width: min(1500px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 108px 0 72px;
+    }
+
+    .toc {
+      align-self: start;
+      position: sticky;
+      top: 92px;
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      padding: 15px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      scrollbar-width: thin;
+    }
+
+    .toc-label {
+      margin: 0 0 11px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .toc-group {
+      display: grid;
+      gap: 3px;
+      margin-bottom: 10px;
+    }
+
+    .toc-heading {
+      margin: 8px 0 3px;
+      padding: 6px 9px;
+      color: var(--navy);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .toc-group a {
+      display: block;
+      padding: 6px 9px;
+      color: var(--muted);
+      border-left: 4px solid transparent;
+      border-radius: 0 5px 5px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .toc-group a:hover,
+    .toc-group a:focus-visible,
+    .toc-group a.active {
+      color: var(--coral);
+      background: var(--coral-soft);
+      border-left-color: var(--coral);
+      outline: none;
+    }
+
+    .toc-group a.active {
+      font-weight: 800;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 8px 0 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      color: var(--coral);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-size: 44px;
+      line-height: 1.12;
+      font-weight: 800;
+    }
+
+    .masthead p {
+      margin: 16px 0 0;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.72;
+    }
+
+    .cover-actions {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+    }
+
+    .meta {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      color: var(--navy);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stat strong {
+      color: var(--navy);
+    }
+
+    .band {
+      padding: 42px 0 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .band:first-of-type {
+      border-top: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 7px;
+      color: var(--coral);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .section-kicker::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      color: var(--navy);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-size: 31px;
+      line-height: 1.18;
+      font-weight: 800;
+      padding-left: 14px;
+      border-left: 5px solid var(--coral);
+    }
+
+    .section-head p {
+      max-width: 780px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.68;
+    }
+
+    .section-code {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      color: var(--steel);
+      background: var(--steel-soft);
+      border: 1px solid #c9dce6;
+      border-radius: 6px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .subsection {
+      margin: 30px 0 0;
+    }
+
+    .subsection:first-child {
+      margin-top: 0;
+    }
+
+    .subsection-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--paper);
+      border-left: 4px solid var(--steel);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .subsection-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      margin-left: 10px;
+      background: var(--line-strong);
+    }
+
+    .subsection-head .number {
+      flex: 0 0 auto;
+      padding: 3px 6px;
+      color: var(--steel);
+      background: var(--steel-soft);
+      border: 1px solid #c9dce6;
+      border-radius: 4px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .subsection-head h3 {
+      margin: 0;
+      color: var(--steel);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-size: 18px;
+      line-height: 1.32;
+      font-weight: 800;
+    }
+
+    .subsection-head[data-level="1"] {
+      padding: 13px 14px;
+      background: var(--navy);
+      border-left: 5px solid var(--coral);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .subsection-head[data-level="1"] .number {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .subsection-head[data-level="1"] h3 {
+      color: #ffffff;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .subsection-head[data-level="1"]::after {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .subsection-head[data-level="3"] {
+      padding: 7px 10px;
+      background: var(--surface);
+      border-left: 3px solid var(--coral);
+    }
+
+    .subsection-head[data-level="3"] .number {
+      color: var(--coral);
+      background: var(--coral-soft);
+      border-color: #e7c2bc;
+    }
+
+    .subsection-head[data-level="3"] h3 {
+      color: var(--coral);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .subsection-head[data-level="3"]::after {
+      background: transparent;
+    }
+
+    .subsection p {
+      margin: 8px 0 0 5px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.68;
+    }
+
+    .subsection p strong {
+      color: var(--navy);
+    }
+
+    .lede {
+      margin: 0;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .lede strong {
+      color: var(--navy);
+    }
+
+    .callout {
+      margin: 16px 0 0;
+      padding: 15px 17px;
+      color: var(--ink);
+      background: var(--paper);
+      border-left: 3px solid var(--steel);
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+      line-height: 1.68;
+    }
+
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .callout.safe {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+    }
+
+    .callout strong {
+      color: var(--navy);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .fact {
+      min-width: 0;
+      padding: 15px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--steel);
+      border-radius: 6px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .fact:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      box-shadow: 0 12px 24px rgba(28, 43, 60, 0.10);
+    }
+
+    .fact strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .req-list {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .req-item {
+      padding: 15px 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--steel);
+      border-radius: 6px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .req-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      box-shadow: 0 12px 24px rgba(28, 43, 60, 0.10);
+    }
+
+    .req-item.warn {
+      border-left-color: var(--amber);
+    }
+
+    .req-item.safe {
+      border-left-color: var(--green);
+    }
+
+    .req-item.danger {
+      border-left-color: var(--coral);
+    }
+
+    .req-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .req-id {
+      flex: 0 0 auto;
+      padding: 2px 5px;
+      color: var(--steel);
+      background: var(--steel-soft);
+      border: 1px solid #c9dce6;
+      border-radius: 4px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .req-item h4 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .req-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.58;
+    }
+
+    .req-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .req-meta span {
+      padding: 4px 7px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .diagram-wrap {
+      margin-top: 16px;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 900px;
+      height: auto;
+    }
+
+    .architecture-flow {
+      margin-top: 16px;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .architecture-inner {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+      min-width: 760px;
+      padding: 18px;
+    }
+
+    .arch-node {
+      position: relative;
+      min-height: 118px;
+      padding: 15px 13px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--steel);
+      border-radius: 6px;
+    }
+
+    .arch-node::after {
+      content: "›";
+      position: absolute;
+      right: -15px;
+      top: 50%;
+      z-index: 1;
+      color: var(--steel);
+      font-size: 22px;
+      font-weight: 800;
+      transform: translateY(-50%);
+    }
+
+    .arch-node:last-child::after {
+      content: "";
+    }
+
+    .arch-node strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .arch-node span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #ffffff;
+      background: var(--navy);
+      font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcfd;
+    }
+
+    tbody tr:hover {
+      background: var(--steel-soft);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    td strong {
+      color: var(--navy);
+    }
+
+    .trace-cell {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      color: var(--steel);
+      background: var(--steel-soft);
+      border: 1px solid #c9dce6;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: #e5cf9f;
+    }
+
+    .pill.green {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: #bfdac7;
+    }
+
+    .pill.coral {
+      color: var(--coral);
+      background: var(--coral-soft);
+      border-color: #e7c2bc;
+    }
+
+    .table-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 54px;
+      padding: 22px 0 0;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1050px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .toc {
+        position: static;
+        max-height: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        padding: 0;
+      }
+
+      .toc-label,
+      .toc-group {
+        display: contents;
+      }
+
+      .toc-heading {
+        margin: 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+
+      .toc-group a {
+        flex: 0 0 auto;
+        padding: 6px 9px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 0;
+        border-radius: 6px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .layout {
+        width: min(100% - 24px, 1500px);
+        padding-top: 90px;
+      }
+
+      .masthead,
+      .section-head {
+        flex-direction: column;
+      }
+
+      .cover-actions {
+        align-items: flex-start;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .section-head h2 {
+        font-size: 27px;
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .architecture-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-node::after {
+        content: "∨";
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: -14px;
+        transform: translateX(-50%);
+      }
+
+      .arch-node:last-child::after {
+        content: "";
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav" aria-label="主导航">
+    <a class="brand" href="#top">面向高阶智能驾驶的线控底盘系统</a>
+    <div class="topnav-links">
+      <a href="#overview">系统定义</a>
+      <a href="#layers">场景分层</a>
+      <a href="#elements">场景要素</a>
+      <a href="#odd">运行设计条件</a>
+      <a href="#scenario">典型场景</a>
+      <a href="#risk">安全风险</a>
+      <a href="#conclusion">结论建议</a>
+    </div>
+  </nav>
+
+  <main class="layout" id="top"><aside class="toc" aria-label="目录"><p class="toc-label">Contents</p><div class="toc-group"><span class="toc-heading">分析与条件</span><a href="#overview">1 系统定义与范围</a><a href="#layers">2 运行场景分层</a><a href="#elements">3 场景要素</a><a href="#odd">4 运行设计条件</a></div><div class="toc-group"><span class="toc-heading">典型场景与风险</span><a href="#scenario">5 典型运行场景</a><a href="#risk">6 安全风险分析</a><a href="#conclusion">7 结论与建议</a><a href="#standards">8 参考标准</a></div></aside><div class="content"><header class="masthead"><div><h1>面向高阶智能驾驶的线控底盘系统运行场景分析与安全风险</h1><p>本文以 L3/L4/L5 线控底盘为对象，先进行运行环境场景分层和场景要素梳理，再定义正常运行设计条件；随后选取 L4 高速公路静止障碍物避障作为典型场景，详细分析底盘协同控制与安全风险，形成风险场景列表和初步安全需求。</p><div class="stats"><span class="stat"><strong>对象</strong> 线控底盘</span><span class="stat"><strong>方法</strong> 三级场景 + ODD + 风险分析</span><span class="stat"><strong>典型场景</strong> L4 高速避障</span><span class="stat"><strong>输出</strong> 场景 / ODD / 风险列表</span></div></div><div class="cover-actions"><span class="meta">复杂系统工程 · 2026.11.25</span></div></header><section class="band" id="overview"><div class="section-head"><div><div class="section-kicker">01 · System Definition</div><h2>系统定义与研究范围</h2><p>先界定线控底盘系统的组成、边界及其在高阶智能驾驶中的作用，为后续场景分层和风险分析提供统一对象。</p></div><span class="section-code">L3 / L4 / L5</span></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">1.1</span><h3>系统定义</h3></div><p class="lede">面向 L3、L4、L5 级高阶智能驾驶的线控底盘系统，通过电子控制信号替代传统机械或液压连接，接收自动驾驶系统输出的车辆运动控制指令，由底盘域控制器协调线控转向、线控制动和线控驱动，完成车辆横向、纵向运动控制与状态反馈，并在故障时实施降级或最小风险机动。</p></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">1.2</span><h3>系统组成</h3></div><div class="table-wrap"><table><thead><tr><th>子系统</th><th>主要功能</th><th>关键控制对象</th></tr></thead><tbody><tr><td class="trace-cell"><strong>线控转向 SBW</strong></td><td>接收转向指令并控制车轮转角，实现横向运动控制。</td><td>转向执行电机、转角传感器</td></tr><tr><td class="trace-cell"><strong>线控制动 BBW</strong></td><td>接收制动指令并调节制动力，实现减速、停车与紧急制动。</td><td>制动执行器、压力/轮速传感器</td></tr><tr><td class="trace-cell"><strong>线控驱动 DBW</strong></td><td>根据纵向运动需求调节驱动电机扭矩，实现加速、匀速与驱动力控制。</td><td>驱动电机、逆变器、扭矩反馈</td></tr><tr><td class="trace-cell"><strong>底盘域控制 CDC</strong></td><td>接收 ADS 运动目标，协调转向/制动/驱动，并执行故障诊断、降级与安全停车。</td><td>指令、状态估计、控制分配</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">1.3</span><h3>系统在高阶智能驾驶中的作用</h3></div><div class="table-wrap"><table><thead><tr><th>等级</th><th>驾驶任务与人员职责</th><th>线控底盘主要作用</th></tr></thead><tbody><tr><td><strong>L3</strong></td><td>系统在限定条件下执行动态驾驶任务，驾驶员需在接管请求时准备接管。</td><td>执行 ADS 指令，并支持驾驶员接管后的控制权切换。</td></tr><tr><td><strong>L4</strong></td><td>在 ODD 内由系统执行动态驾驶任务，不依赖驾驶员随时接管。</td><td>自主完成运动控制，并支持故障降级与最小风险状态。</td></tr><tr><td><strong>L5</strong></td><td>系统在所有道路和环境条件下执行驾驶任务，不依赖人类驾驶员。</td><td>需要覆盖更广故障和环境条件，具备更高自主容错能力。</td></tr></tbody></table></div></div><div class="callout"><strong>分析边界：</strong>本文聚焦线控底盘作为“运动执行层”的场景、运行条件和安全风险，不替代 ADS 的环境感知、行为决策和轨迹规划；两者通过目标运动指令与状态反馈连接。</div></section><section class="band" id="layers"><div class="section-head"><div><div class="section-kicker">02 · Scenario Layering</div><h2>系统运行环境的场景分层</h2><p>采用“宏观环境层—中观交通环境层—微观驾驶控制层”三级分层，并把正常、复杂交互、极端环境和系统故障四类场景纳入分析。</p></div><span class="section-code">Macro · Meso · Micro</span></div><div class="architecture-flow"><div class="architecture-inner"><div class="arch-node"><strong>一级 · 宏观环境层</strong><span>高速公路、城市道路、特殊道路；确定道路类型、速度区间和总体运行环境。</span></div><div class="arch-node"><strong>二级 · 中观交通环境层</strong><span>道路条件、天气、光照、交通参与者和交通密度；刻画环境与交互边界。</span></div><div class="arch-node"><strong>三级 · 微观驾驶控制层</strong><span>巡航、跟车、变道、避障、弯道、失稳；映射到转向、制动、驱动控制需求。</span></div><div class="arch-node"><strong>四类归纳</strong><span>正常 / 复杂交互 / 极端环境 / 系统故障，支撑 ODD 与风险场景识别。</span></div></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">2.1</span><h3>一级场景：宏观环境层</h3></div><div class="table-wrap"><table><thead><tr><th>一级场景</th><th>二级场景</th><th>具体内容</th></tr></thead><tbody><tr><td>高速公路</td><td>高速直线路段</td><td>车辆高速巡航、跟车行驶</td></tr><tr><td>高速公路</td><td>高速弯道路段</td><td>弯道转向、横向稳定性控制</td></tr><tr><td>高速公路</td><td>高速匝道</td><td>汇入主路、驶离主路</td></tr><tr><td>城市道路</td><td>城市主干道</td><td>车道保持、车辆加减速</td></tr><tr><td>城市道路</td><td>城市交叉路口</td><td>左转、右转、直行及停车</td></tr><tr><td>城市道路</td><td>拥堵路段</td><td>低速跟车、频繁启停</td></tr><tr><td>特殊道路</td><td>隧道、桥梁</td><td>光照变化、道路结构变化</td></tr><tr><td>特殊道路</td><td>施工路段</td><td>临时车道、障碍物避让</td></tr><tr><td>特殊道路</td><td>停车场</td><td>低速转向、自动泊车</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">2.2</span><h3>二级场景：交通与环境层</h3></div><div class="table-wrap"><table><thead><tr><th>场景分类</th><th>具体场景要素</th><th>典型情况</th></tr></thead><tbody><tr><td>道路环境</td><td>道路结构</td><td>直道、弯道、坡道、交叉口、匝道</td></tr><tr><td>道路环境</td><td>路面状况</td><td>干燥、湿滑、积水、冰雪</td></tr><tr><td>道路环境</td><td>道路附属设施</td><td>护栏、标线、信号灯、施工隔离设施</td></tr><tr><td>气象环境</td><td>天气情况</td><td>晴、阴、雨、雪、雾</td></tr><tr><td>光照环境</td><td>光照条件</td><td>白天、夜间、逆光、明暗交替</td></tr><tr><td>交通环境</td><td>机动车</td><td>前车、后车、相邻车道、对向车辆</td></tr><tr><td>交通环境</td><td>非机动车</td><td>自行车、电动自行车</td></tr><tr><td>交通环境</td><td>行人</td><td>正常行人、突然横穿道路</td></tr><tr><td>交通环境</td><td>特殊障碍物</td><td>静止车辆、掉落物、施工障碍物</td></tr><tr><td>交通流量</td><td>交通密度</td><td>畅通、一般、拥堵</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">2.3</span><h3>三级场景：微观驾驶与控制层</h3></div><div class="table-wrap"><table><thead><tr><th>具体场景</th><th>车辆运动需求</th><th>线控底盘控制需求</th></tr></thead><tbody><tr><td>正常巡航</td><td>保持目标车速和车道</td><td>驱动扭矩调节、转向角控制</td></tr><tr><td>前车减速</td><td>跟随前车减速</td><td>驱动扭矩降低、协调制动</td></tr><tr><td>紧急制动</td><td>短时间内降低车速</td><td>快速建立制动力、保持车辆稳定</td></tr><tr><td>自动变道</td><td>从当前车道进入相邻车道</td><td>转向角控制、横摆稳定性控制</td></tr><tr><td>障碍物避让</td><td>绕过前方障碍物</td><td>转向与制动协调控制</td></tr><tr><td>弯道行驶</td><td>按照目标轨迹通过弯道</td><td>转向控制、横向稳定性控制</td></tr><tr><td>车辆失稳</td><td>抑制侧滑或横摆异常</td><td>制动力协调、驱动力调节</td></tr><tr><td>传感器异常</td><td>控制指令可靠性下降</td><td>故障诊断、控制降级</td></tr><tr><td>执行器异常</td><td>转向或制动能力下降</td><td>冗余执行、故障隔离、安全停车</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">2.4</span><h3>场景分层总结</h3></div><div class="grid-2"><div class="fact"><strong>A 类 · 正常运行场景</strong><span>正常道路和交通条件下的常规运动控制：巡航、跟车、加减速、转弯、车道保持、正常变道。</span></div><div class="fact"><strong>B 类 · 复杂交通交互场景</strong><span>应对其他交通参与者和道路环境变化：加塞、突然横穿、前车急刹、障碍物避让、拥堵启停。</span></div><div class="fact"><strong>C 类 · 极端环境场景</strong><span>道路附着与环境条件恶化：雨雪湿滑、强侧风、大曲率弯道、夜间低能见度、复杂施工区域。</span></div><div class="fact"><strong>D 类 · 系统故障场景</strong><span>线控底盘及相关控制系统异常：转向/制动执行器故障、驱动失控、通信中断、电源异常、控制器故障。</span></div></div></div></section><section class="band" id="elements"><div class="section-head"><div><div class="section-kicker">03 · Scenario Elements</div><h2>各场景分层的具体场景要素</h2><p>从道路、气象、交通参与者、车辆自身运动和线控底盘系统运行五个维度梳理影响系统正常工作的关键要素。</p></div><span class="section-code">Road · Weather · Traffic · Vehicle · System</span></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">3.1</span><h3>道路环境要素</h3></div><div class="table-wrap"><table><thead><tr><th>影响因素</th><th>具体参数或状态</th><th>对线控底盘的影响</th></tr></thead><tbody><tr><td>道路类型</td><td>高速公路、城市道路、匝道</td><td>决定车辆速度及运动控制要求</td></tr><tr><td>道路曲率</td><td>直道、小曲率、大曲率弯道</td><td>影响转向控制及横摆稳定性</td></tr><tr><td>道路坡度</td><td>上坡、下坡、平路</td><td>影响驱动和制动力需求</td></tr><tr><td>路面附着系数</td><td>高、中、低附着</td><td>影响制动距离和轮胎侧向力</td></tr><tr><td>道路宽度</td><td>标准车道、狭窄道路</td><td>影响转向控制精度</td></tr><tr><td>道路标线</td><td>清晰、模糊、缺失</td><td>影响轨迹规划及横向控制</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">3.2</span><h3>气象环境要素</h3></div><div class="table-wrap"><table><thead><tr><th>影响因素</th><th>具体状态</th><th>对系统的影响</th></tr></thead><tbody><tr><td>降雨</td><td>无雨、小雨、大雨</td><td>路面附着下降，制动能力可能降低</td></tr><tr><td>降雪</td><td>无雪、积雪、降雪</td><td>车轮容易打滑</td></tr><tr><td>大雾</td><td>正常、轻雾、浓雾</td><td>自动驾驶感知能力下降</td></tr><tr><td>温度</td><td>高温、常温、低温</td><td>影响电机、控制器和电池工作状态</td></tr><tr><td>风速</td><td>无风、一般侧风、强侧风</td><td>影响车辆横向稳定性</td></tr><tr><td>光照</td><td>白天、夜间、逆光</td><td>影响外部感知和场景判断</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">3.3</span><h3>交通参与者要素</h3></div><div class="table-wrap"><table><thead><tr><th>参与者</th><th>典型行为</th><th>潜在风险</th></tr></thead><tbody><tr><td>前方车辆</td><td>急减速、紧急停车</td><td>可能造成追尾</td></tr><tr><td>相邻车道车辆</td><td>突然加速、突然加塞</td><td>影响变道安全</td></tr><tr><td>后方车辆</td><td>高速接近、跟车距离过近</td><td>影响紧急制动决策</td></tr><tr><td>行人</td><td>横穿道路、突然进入车道</td><td>需要紧急制动或避让</td></tr><tr><td>非机动车</td><td>不规则行驶、突然变向</td><td>增加碰撞风险</td></tr><tr><td>特殊车辆</td><td>救护车、警车、施工车辆</td><td>需要调整行驶路径</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">3.4</span><h3>车辆自身运动要素</h3></div><div class="table-wrap"><table><thead><tr><th>参数</th><th>具体内容</th><th>作用</th></tr></thead><tbody><tr><td>车速</td><td>低速、中速、高速</td><td>决定制动和转向控制需求</td></tr><tr><td>纵向加速度</td><td>加速、匀速、减速</td><td>影响驱动与制动控制</td></tr><tr><td>横向加速度</td><td>直线、转弯、变道</td><td>影响车辆横向稳定性</td></tr><tr><td>横摆角速度</td><td>车辆绕垂直轴旋转角速度</td><td>反映转向响应和稳定性</td></tr><tr><td>质心侧偏角</td><td>速度方向与车身纵轴夹角</td><td>判断车辆侧滑状态</td></tr><tr><td>车轮转速</td><td>各车轮转速及差异</td><td>用于驱动和防抱死制动控制</td></tr><tr><td>转向角</td><td>前轮或各转向车轮转角</td><td>用于实现目标轨迹</td></tr><tr><td>制动力</td><td>各车轮制动力大小</td><td>用于减速及稳定性控制</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">3.5</span><h3>线控底盘系统运行要素</h3></div><div class="table-wrap"><table><thead><tr><th>系统组成</th><th>关键状态要素</th><th>主要风险</th></tr></thead><tbody><tr><td>线控转向</td><td>转向电机状态、转角反馈、控制器状态</td><td>转向失效、转向偏差</td></tr><tr><td>线控制动</td><td>制动执行器状态、压力反馈、响应时间</td><td>制动力不足、制动失效</td></tr><tr><td>线控驱动</td><td>电机扭矩、电机转速、驱动控制器状态</td><td>驱动扭矩异常</td></tr><tr><td>底盘域控制器</td><td>控制指令、计算状态、故障诊断</td><td>指令错误、控制器失效</td></tr><tr><td>通信系统</td><td>CAN/CAN FD、车载以太网状态</td><td>通信延迟、丢帧、中断</td></tr><tr><td>供电系统</td><td>主电源、备用电源、电压状态</td><td>断电、供电能力不足</td></tr><tr><td>冗余系统</td><td>冗余控制器、备用执行通道</td><td>冗余切换失败</td></tr></tbody></table></div></div></section><section class="band" id="odd"><div class="section-head"><div><div class="section-kicker">04 · Operational Design Domain</div><h2>系统正常运行的运行设计条件</h2><p>线控底盘的 ODD 不等同于 ADS 的 ODD：ADS 决定能否执行自动驾驶任务，底盘还需满足转向、制动和驱动的性能边界。</p></div><span class="section-code">运行范围 · 系统状态 · 人员状态</span></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">4.1</span><h3>运行设计范围</h3></div><div class="table-wrap"><table><thead><tr><th>分类</th><th>正常运行条件</th><th>超出条件后的处理</th></tr></thead><tbody><tr><td>道路类型</td><td>高速公路、城市道路及经过验证的道路</td><td>不适用道路限制自动驾驶功能</td></tr><tr><td>道路几何</td><td>车道宽度、曲率和坡度在设计范围内</td><td>降低车速或退出自动驾驶</td></tr><tr><td>路面状况</td><td>路面附着满足车辆运动控制要求</td><td>降低转向和制动控制目标</td></tr><tr><td>天气条件</td><td>传感器和底盘满足正常工作</td><td>按功能能力降级或退出</td></tr><tr><td>能见度</td><td>满足自动驾驶感知要求</td><td>限制自动驾驶运行</td></tr><tr><td>交通密度</td><td>感知与规划系统能可靠处理</td><td>降低车速，必要时停车</td></tr><tr><td>车辆速度</td><td>不超过设计速度范围</td><td>进行速度限制</td></tr><tr><td>通信状态</td><td>控制指令及反馈通信正常</td><td>进入备用控制或安全状态</td></tr></tbody></table></div></div><div class="callout warn"><strong>说明：</strong>温度、车速、能见度和附着系数等具体阈值应由整车设计目标、执行机构能力及测试验证结果确定，不能仅凭系统名称随意赋值。</div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">4.2</span><h3>系统状态条件</h3></div><p>线控底盘应按以下状态运行，并允许根据故障类型执行不同状态转换，而不是所有故障都走同一条路径。</p><div class="table-wrap"><table><thead><tr><th>系统状态</th><th>状态说明</th><th>系统行为</th></tr></thead><tbody><tr><td>关闭状态</td><td>系统未启动</td><td>不接受自动驾驶底盘控制指令</td></tr><tr><td>待机状态</td><td>系统已上电，进行自检</td><td>检查传感器、控制器及执行机构</td></tr><tr><td>正常运行</td><td>所有关键功能正常</td><td>正常执行自动驾驶控制指令</td></tr><tr><td>降级运行</td><td>部分功能异常</td><td>限制车速、转向或驱动能力</td></tr><tr><td>紧急状态</td><td>严重故障或危险情况</td><td>执行紧急制动或最小风险机动</td></tr><tr><td>安全停车</td><td>达到安全停车条件</td><td>保持车辆静止，防止意外移动</td></tr></tbody></table></div><div class="architecture-flow"><div class="architecture-inner"><div class="arch-node"><strong>关闭</strong><span>上电请求</span></div><div class="arch-node"><strong>待机 / 自检</strong><span>自检通过</span></div><div class="arch-node"><strong>正常运行</strong><span>局部故障或严重故障</span></div><div class="arch-node"><strong>降级 / 最小风险</strong><span>恢复条件或安全停车</span></div></div></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">4.3</span><h3>人员状态条件</h3></div><div class="table-wrap"><table><thead><tr><th>等级</th><th>驾驶员 / 乘员状态</th><th>运行条件</th></tr></thead><tbody><tr><td>L3</td><td>驾驶员位于驾驶位，具备接管准备能力</td><td>不要求持续监控道路，但必须能响应接管请求。</td></tr><tr><td>L4</td><td>不要求乘员随时接管车辆</td><td>系统须独立完成规定范围内的驾驶任务和后备处置。</td></tr><tr><td>L5</td><td>不依赖人类驾驶员执行或接管</td><td>系统承担全部动态驾驶任务及后备职责。</td></tr></tbody></table></div></div><div class="callout safe"><strong>人员状态还应包括：</strong>安全带使用、疲劳/睡眠/注意力、L3 接管请求理解与响应时间、乘员安全乘坐状态、车内误操作或人为干预。SAE J3016 将 L3 后备驾驶人员与 L4/L5 系统自身后备责任作了区分。</div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">4.4</span><h3>L3 / L4 / L5 运行条件对比</h3></div><div class="table-wrap"><table><thead><tr><th>对比内容</th><th>L3</th><th>L4</th><th>L5</th></tr></thead><tbody><tr><td>设计运行域</td><td>特定 ODD</td><td>特定 ODD</td><td>理论上不限定 ODD</td></tr><tr><td>人员接管要求</td><td>需要接管准备能力</td><td>不依赖乘员接管</td><td>不依赖人类接管</td></tr><tr><td>系统自主控制</td><td>特定条件下</td><td>特定条件下</td><td>所有可由人类驾驶的条件</td></tr><tr><td>故障降级</td><td>需考虑向驾驶员移交控制</td><td>系统执行后备处置</td><td>系统承担后备处置</td></tr><tr><td>底盘冗余需求</td><td>高可靠性和故障降级</td><td>更强调自主容错和安全停车</td><td>覆盖更广故障和环境条件</td></tr><tr><td>安全目标</td><td>保障接管过程安全</td><td>避免依赖驾驶员解决故障</td><td>不依赖驾驶员完成安全处置</td></tr></tbody></table></div></div></section><section class="band" id="scenario"><div class="section-head"><div><div class="section-kicker">05 · Typical Scenario</div><h2>典型运行场景选取与详细论述</h2><p>选取 L4 车辆在高速公路遇到前方静止障碍物，自动完成减速、变道避障与恢复巡航的场景，兼顾转向、制动、驱动和底盘域协同。</p></div><span class="section-code">L4 高速公路静止障碍物避障</span></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">5.1</span><h3>场景基本描述</h3></div><p class="lede">某辆搭载高阶智能驾驶系统和线控底盘系统的 L4 级车辆，在高速公路主路正常行驶。ADS 完成感知、决策与轨迹规划后，识别前方静止故障车辆；经相邻车道安全评估，规划避障轨迹并向底盘发送运动控制指令。底盘通过转向、制动、驱动协调实现减速、平稳变道、绕过障碍物，并在条件允许时恢复原车道。</p></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">5.2</span><h3>场景前置条件</h3></div><div class="table-wrap"><table><thead><tr><th>分类</th><th>具体条件</th></tr></thead><tbody><tr><td>自动驾驶等级</td><td>L4 级高度自动驾驶</td></tr><tr><td>道路类型</td><td>高速公路主路</td></tr><tr><td>道路状态</td><td>路面干燥，车道标线清晰</td></tr><tr><td>天气 / 光照</td><td>晴或阴，白天，能见度良好</td></tr><tr><td>交通密度</td><td>中等交通流量</td></tr><tr><td>本车状态</td><td>线控转向、制动、驱动系统正常</td></tr><tr><td>初始行驶状态</td><td>自动驾驶巡航模式</td></tr><tr><td>障碍物状态</td><td>前方同车道出现静止故障车辆</td></tr><tr><td>相邻车道状态</td><td>存在可供安全变道的空间</td></tr><tr><td>人员状态</td><td>乘员正常乘坐，不要求随时接管</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">5.3</span><h3>场景运行过程分析</h3></div><div class="architecture-flow"><div class="architecture-inner"><div class="arch-node"><strong>阶段一 正常巡航</strong><span>驱动保持车速，转向维持轨迹，制动待命。</span></div><div class="arch-node"><strong>阶段二 障碍识别</strong><span>检测静止车辆、相对距离与碰撞风险。</span></div><div class="arch-node"><strong>阶段三 轨迹规划</strong><span>判断变道可行性，生成目标轨迹与运动状态。</span></div><div class="arch-node"><strong>阶段四 协调减速</strong><span>降低驱动扭矩，协调再生制动与机械制动。</span></div><div class="arch-node"><strong>阶段五 变道避障</strong><span>转向跟踪轨迹，横纵向协调控制。</span></div><div class="arch-node"><strong>阶段六 恢复巡航</strong><span>确认安全后恢复车速和车道，重新进入巡航。</span></div></div></div><div class="table-wrap"><table><thead><tr><th>阶段</th><th>主要功能</th><th>关键控制动作</th></tr></thead><tbody><tr><td>正常巡航</td><td>驱动控制、车道保持、状态监测</td><td>驱动扭矩调节、转向角控制</td></tr><tr><td>障碍识别</td><td>目标检测、状态估计、碰撞判断</td><td>ADS 输出相对距离和风险信息</td></tr><tr><td>轨迹规划</td><td>路径规划、车速规划</td><td>输出目标轨迹和期望运动状态</td></tr><tr><td>协调减速</td><td>驱动扭矩调节、制动力分配</td><td>降低扭矩、协调再生/机械制动</td></tr><tr><td>变道避障</td><td>转向控制、横摆稳定性控制</td><td>目标转角执行、横纵向协调</td></tr><tr><td>恢复巡航</td><td>轨迹跟踪、车速恢复</td><td>重新进入正常巡航控制</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">5.4</span><h3>典型场景下的线控底盘控制分析</h3></div><div class="grid-2"><div class="fact"><strong>线控转向</strong><span>接收目标转向角，通过执行电机控制车轮转角；利用转角、横摆角速度和横向加速度反馈修正误差，防止转向响应过慢、过度或不足。</span></div><div class="fact"><strong>线控制动</strong><span>计算目标制动力，协调电机制动与机械制动；按轮速和车辆状态分配制动力，并保持轮胎必要的侧向附着能力。</span></div><div class="fact"><strong>线控驱动</strong><span>正常巡航提供驱动扭矩，接近障碍物时迅速降低扭矩，减速时协调再生制动，避障后按目标车速恢复驱动力。</span></div><div class="fact"><strong>底盘域控制</strong><span>接收 ADS 目标加速度/转向状态，协调三套执行机构；监控车速、横摆角速度、车轮转速和转向角，识别异常并实施故障隔离、冗余切换和安全降级。</span></div></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">5.5</span><h3>典型场景下的系统信息交互</h3></div><div class="architecture-flow"><div class="architecture-inner"><div class="arch-node"><strong>ADS</strong><span>环境感知 · 行为决策 · 轨迹规划 · 目标运动状态</span></div><div class="arch-node"><strong>底盘域控制器</strong><span>指令解析 · 运动控制 · 执行器协调 · 故障诊断</span></div><div class="arch-node"><strong>SBW / BBW / DBW</strong><span>目标转角 · 目标制动力 · 目标驱动扭矩</span></div><div class="arch-node"><strong>车辆状态反馈</strong><span>车速 · 车轮转速 · 转向角 · 横摆角速度 · 横向加速度 · 制动状态</span></div></div></div><p class="table-note">ADS 提出运动需求，底盘域控制器负责控制执行，车辆状态反馈用于评价控制效果并修正执行指令。</p></div></section><section class="band" id="risk"><div class="section-head"><div><div class="section-kicker">06 · Safety Risk Analysis</div><h2>典型运行场景的安全风险分析与风险场景列表</h2><p>以 L4 高速公路自动避障为对象，识别功能执行异常、信息异常、协调异常和安全降级失败四类风险，形成危险事件、风险场景和初步安全需求。</p></div><span class="section-code">Hazard · Risk Scenario · Safety Requirement</span></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">6.1</span><h3>安全风险分析目标</h3></div><p class="lede">若转向、制动、驱动执行异常，控制指令错误，通信中断或车辆运动状态异常，车辆可能偏离轨迹、无法及时停车或失稳。应重点分析功能执行、系统信息、多系统协调和安全降级四类风险。</p></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">6.2</span><h3>典型危险事件</h3></div><div class="table-wrap"><table><thead><tr><th>编号</th><th>危险事件</th><th>可能原因</th><th>可能后果</th></tr></thead><tbody><tr><td class="trace-cell">H1</td><td>转向系统失效</td><td>转向电机损坏、控制器故障</td><td>车辆无法正常变道，发生碰撞</td></tr><tr><td class="trace-cell">H2</td><td>转向指令错误</td><td>控制程序异常、指令解析错误</td><td>车辆突然偏离规划轨迹</td></tr><tr><td class="trace-cell">H3</td><td>制动系统失效</td><td>制动执行机构故障、制动力不足</td><td>车辆无法及时减速，追尾障碍物</td></tr><tr><td class="trace-cell">H4</td><td>非预期制动</td><td>错误制动指令、控制信号异常</td><td>车辆突然减速，造成后方追尾</td></tr><tr><td class="trace-cell">H5</td><td>驱动扭矩异常</td><td>驱动控制器故障</td><td>非预期加速，增加碰撞风险</td></tr><tr><td class="trace-cell">H6</td><td>通信中断或延迟</td><td>车载网络故障、通信干扰</td><td>转向、制动和驱动指令无法同步</td></tr><tr><td class="trace-cell">H7</td><td>供电系统故障</td><td>电源异常、线路损坏</td><td>多个底盘执行机构同时失去能力</td></tr><tr><td class="trace-cell">H8</td><td>车辆状态反馈错误</td><td>车速、转角传感器异常</td><td>控制系统作出错误运动决策</td></tr><tr><td class="trace-cell">H9</td><td>横向稳定性不足</td><td>低附着路面、转向制动协调不当</td><td>车辆侧滑或失控</td></tr><tr><td class="trace-cell">H10</td><td>冗余切换失败</td><td>备用控制器或备用电源异常</td><td>主系统故障后无法维持必要控制</td></tr><tr><td class="trace-cell">H11</td><td>控制指令不一致</td><td>ADS 与底盘域控制器协调异常</td><td>车辆运动状态与规划轨迹不一致</td></tr><tr><td class="trace-cell">H12</td><td>最小风险机动失败</td><td>严重故障下安全停车策略失效</td><td>故障车辆继续行驶或停在高风险位置</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">6.3</span><h3>典型危险事件的具体分析</h3></div><div class="grid-2"><div class="fact"><strong>风险一 · 转向失效</strong><span>转向执行器异常 → 实际转角无法达到目标 → 车辆无法跟踪规划轨迹 → 可能碰撞。安全需求：转向冗余、目标/实际转角监测、故障检测、可控减速或 MRM。</span></div><div class="fact"><strong>风险二 · 制动失效</strong><span>制动响应异常 → 制动力不足 → 减速距离增加 → 碰撞。安全需求：备用制动、执行状态监测、再生/机械制动协调、紧急制动。</span></div><div class="fact"><strong>风险三 · 非预期加速</strong><span>减速指令下驱动扭矩未降 → 制动需求增加 → 减速不及时。安全需求：驱动指令合理性检查、扭矩限制、故障切断或抑制。</span></div><div class="fact"><strong>风险四 · 通信中断</strong><span>控制指令无法传输 → 执行机构无法更新目标 → 偏离期望轨迹。安全需求：冗余通信、超时诊断、过期指令拒绝、备用控制通道。</span></div><div class="fact"><strong>风险五 · 低附着失稳</strong><span>附着下降 → 纵横向合力受限 → 转向制动需求超限 → 侧滑/横摆异常。安全需求：附着自适应、纵横协调、横摆/质心侧偏监测、稳定性控制。</span></div><div class="fact"><strong>共同底线</strong><span>单一故障不得直接导致不可接受失控风险；故障应可检测、可隔离，并按故障等级进入降级或最小风险状态。</span></div></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">6.4</span><h3>安全风险场景列表</h3></div><div class="table-wrap"><table><thead><tr><th>场景编号</th><th>所属场景</th><th>初始条件及触发事件</th><th>主要危险后果</th></tr></thead><tbody><tr><td class="trace-cell">RS01</td><td>正常变道避障</td><td>转向执行机构响应迟缓</td><td>车辆偏离预定轨迹</td></tr><tr><td class="trace-cell">RS02</td><td>紧急减速</td><td>制动执行机构制动力不足</td><td>与前方障碍物碰撞</td></tr><tr><td class="trace-cell">RS03</td><td>自动变道</td><td>转向角指令异常</td><td>车辆驶入危险区域</td></tr><tr><td class="trace-cell">RS04</td><td>自动减速</td><td>驱动电机扭矩未及时降低</td><td>车辆减速不及时</td></tr><tr><td class="trace-cell">RS05</td><td>多执行器协调</td><td>转向、制动控制指令冲突</td><td>车辆横向失稳</td></tr><tr><td class="trace-cell">RS06</td><td>车辆变道</td><td>底盘通信链路中断</td><td>执行机构失去有效指令</td></tr><tr><td class="trace-cell">RS07</td><td>故障运行</td><td>主电源断电或电压异常</td><td>关键底盘功能丧失</td></tr><tr><td class="trace-cell">RS08</td><td>车辆状态估计</td><td>车轮转速反馈错误</td><td>制动或稳定性控制错误</td></tr><tr><td class="trace-cell">RS09</td><td>湿滑路面</td><td>转向和制动需求过大</td><td>轮胎侧滑、车辆失控</td></tr><tr><td class="trace-cell">RS10</td><td>系统故障降级</td><td>冗余执行机构无法正常接管</td><td>无法维持车辆安全控制</td></tr><tr><td class="trace-cell">RS11</td><td>障碍物避让</td><td>相邻车辆突然加速或加塞</td><td>变道过程中发生碰撞</td></tr><tr><td class="trace-cell">RS12</td><td>紧急停车</td><td>最小风险机动未能正常执行</td><td>车辆无法进入安全停车状态</td></tr></tbody></table></div></div><div class="subsection"><div class="subsection-head" data-level="1"><span class="number">6.5</span><h3>安全风险分析后的系统安全需求</h3></div><div class="table-wrap"><table><thead><tr><th>编号</th><th>安全需求</th><th>对应子系统</th></tr></thead><tbody><tr><td class="trace-cell">SR01</td><td>关键转向功能具备必要故障检测及冗余控制能力。</td><td>线控转向</td></tr><tr><td class="trace-cell">SR02</td><td>监测实际转向状态，识别目标与实际执行偏差。</td><td>线控转向</td></tr><tr><td class="trace-cell">SR03</td><td>具备制动力监测及必要的备用制动能力。</td><td>线控制动</td></tr><tr><td class="trace-cell">SR04</td><td>检测和抑制非预期驱动扭矩。</td><td>线控驱动</td></tr><tr><td class="trace-cell">SR05</td><td>关键控制信号具备通信异常检测和必要冗余传输能力。</td><td>通信系统</td></tr><tr><td class="trace-cell">SR06</td><td>关键执行器具备合理备用供电及故障隔离措施。</td><td>供电系统</td></tr><tr><td class="trace-cell">SR07</td><td>实现转向、制动和驱动协调控制，防止控制冲突。</td><td>底盘域控制器</td></tr><tr><td class="trace-cell">SR08</td><td>监测车速、车轮转速、横摆角速度等关键车辆状态。</td><td>状态监测</td></tr><tr><td class="trace-cell">SR09</td><td>根据路面附着和车辆稳定性调整运动控制指令。</td><td>底盘域控制器</td></tr><tr><td class="trace-cell">SR10</td><td>严重故障时执行安全降级和最小风险机动。</td><td>整车控制系统</td></tr></tbody></table></div></div><div class="callout warn"><strong>说明：</strong>上述安全需求为初步系统级安全需求，尚未完成 HARA 的严重度、暴露概率和可控性定级；后续应据此开展 ASIL 分配和可验证性细化。</div></section><section class="band" id="conclusion"><div class="section-head"><div><div class="section-kicker">07 · Conclusion</div><h2>结论与建议</h2><p>把场景分层、场景要素、运行设计条件、典型场景和安全风险串成一条可追溯的分析链路。</p></div><span class="section-code">Layer → Element → ODD → Scenario → Risk</span></div><div class="req-list"><div class="req-item"><div class="req-title"><span class="req-id">01</span><h4>分层是分析框架，不是简单道路分类</h4></div><p>宏观环境、中观交通环境、微观驾驶控制三层相互嵌套，最终归纳为正常、复杂交互、极端环境和系统故障四类。</p></div><div class="req-item"><div class="req-title"><span class="req-id">02</span><h4>场景要素必须落到可监测参数</h4></div><p>道路曲率、附着系数、横摆角速度、质心侧偏角、通信状态等要素应作为 ODD 和风险判断的输入。</p></div><div class="req-item"><div class="req-title"><span class="req-id">03</span><h4>ODD 要区分 ADS 与底盘边界</h4></div><p>ADS 定义“能否自动驾驶”，线控底盘定义“能否安全执行转向、制动和驱动”，两者通过目标运动指令和状态反馈衔接。</p></div><div class="req-item"><div class="req-title"><span class="req-id">04</span><h4>典型场景应覆盖多执行器协同</h4></div><p>L4 高速公路静止障碍物避障能同时反映 SBW、BBW、DBW 和 CDC 的协同关系，适合作为风险分析基线。</p></div><div class="req-item"><div class="req-title"><span class="req-id">05</span><h4>风险分析先列场景，再映射需求</h4></div><p>从危险事件到风险场景，再到 SR01–SR10 安全需求，保持追溯关系；后续用 HARA/STPA 和仿真、HIL、整车测试闭环验证。</p></div></div></section><section class="band" id="standards"><div class="section-head"><div><div class="section-kicker">08 · Standards</div><h2>参考标准与后续工作</h2><p>引用驾驶自动化分级、功能安全、预期功能安全和 ODD 场景标准，支撑本文分析。</p></div><span class="section-code">SAE J3016 · ISO 26262 · ISO 21448 · ISO 34503</span></div><div class="subsection"><div class="table-wrap"><table><thead><tr><th>标准</th><th>名称</th><th>在本文中的作用</th></tr></thead><tbody><tr><td>SAE J3016</td><td>驾驶自动化系统分类与定义</td><td>明确 L3/L4/L5 等级和人员职责</td></tr><tr><td>ISO 26262:2018</td><td>道路车辆功能安全</td><td>分析转向、制动、驱动等电子电气系统故障</td></tr><tr><td>ISO 21448:2022</td><td>预期功能安全 SOTIF</td><td>分析功能不足和性能局限引起的风险</td></tr><tr><td>ISO 34503:2023</td><td>自动驾驶系统 ODD 规范</td><td>建立运行设计域分层和描述方法</td></tr><tr><td>ISO 34502:2022</td><td>自动驾驶场景安全评价框架</td><td>开展高速公路典型场景安全评价</td></tr><tr><td>ISO 34505:2025</td><td>场景评价与测试用例生成</td><td>将风险场景转化为可验证测试用例</td></tr></tbody></table></div><div class="callout safe"><strong>后续工作：</strong>在本文基础上，可将典型场景参数化，建立场景库；通过 HARA 确定危险事件严重度、暴露度和可控性；结合 STPA 分析控制结构中的不安全控制行为，形成可分配、可验证的安全需求与安全架构。</div></div></section><footer class="footer"><span>复杂系统工程 · 小组作业 4</span><span>运行场景分层 · ODD · 典型场景 · 安全风险</span></footer></div></main>
+
+  <script>
+    (function () {
+      document.querySelectorAll(".subsection-head").forEach(function (head) {
+        var number = head.querySelector(".number");
+        if (!number) return;
+        var text = number.textContent.trim();
+        var level = (text.match(/\./g) || []).length + 1;
+        head.setAttribute("data-level", String(level));
+      });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+      var sections = links.map(function (link) {
+        return document.querySelector(link.getAttribute("href"));
+      }).filter(Boolean);
+
+      if (!sections.length) return;
+
+      function setActive(id) {
+        links.forEach(function (link) {
+          link.classList.toggle("active", link.getAttribute("href") === "#" + id);
+        });
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        var visible = entries.filter(function (entry) {
+          return entry.isIntersecting;
+        }).sort(function (a, b) {
+          return b.intersectionRatio - a.intersectionRatio;
+        })[0];
+
+        if (visible) setActive(visible.target.id);
+      }, {
+        rootMargin: "-92px 0px -58% 0px",
+        threshold: [0.02, 0.15, 0.35, 0.6]
+      });
+
+      sections.forEach(function (section) {
+        observer.observe(section);
+      });
+
+      links.forEach(function (link) {
+        link.addEventListener("click", function () {
+          setActive(link.getAttribute("href").slice(1));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
